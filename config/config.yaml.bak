@@ -1,0 +1,90 @@
+# AgentAI Configuration
+# Copy this to config.yaml and fill in your API keys.
+
+# ── API Keys ──────────────────────────────────────────────────────────────
+# Ollama runs locally on your machine — no API key needed.
+# Configure Ollama host/model under models.ollama below.
+api_keys:
+  anthropic:   "sk-ant-YOUR_KEY_HERE"
+  openai:      "sk-YOUR_KEY_HERE"
+  gemini:      "YOUR_GEMINI_KEY_HERE"
+
+# ── Model Routing ─────────────────────────────────────────────────────────
+routing:
+  mode: auto          # auto | cloud | local
+  default_local:  "llama3.2"          # Ollama model for local tasks
+  default_cloud:  "claude-sonnet-4-6" # Cloud model for complex tasks
+  privacy_mode:   false               # if true, NEVER send data to cloud
+
+  # Fine-grained routing rules (checked in order)
+  rules:
+    - if: "contains_pii"      # task has personal info
+      use: local
+    - if: "code_generation"
+      use: "gpt-4o"
+    - if: "web_research"
+      use: "gemini-1.5-pro"
+    - if: "simple_chat"
+      use: local
+    - if: "complex_reasoning"
+      use: "claude-sonnet-4-6"
+    - else:
+      use: "claude-sonnet-4-6"
+
+# ── Models ────────────────────────────────────────────────────────────────
+models:
+  claude:
+    model: "claude-sonnet-4-6"
+    max_tokens: 4096
+    temperature: 0.3
+
+  openai:
+    model: "gpt-4o"
+    max_tokens: 4096
+    temperature: 0.3
+
+  gemini:
+    model: "gemini-1.5-pro"
+    max_tokens: 4096
+    temperature: 0.3
+
+  ollama:
+    # Ollama runs locally — just point to its address (no API key required).
+    # Default install: http://localhost:11434
+    # Start Ollama:   ollama serve
+    # Pull a model:   ollama pull llama3.2
+    host: "http://localhost:11434"
+    model: "llama3.2"
+    fallback_model: "mistral"
+
+# ── Browser ───────────────────────────────────────────────────────────────
+browser:
+  headless: true
+  timeout_ms: 15000
+  viewport:
+    width: 1280
+    height: 800
+
+# ── OS Automation ─────────────────────────────────────────────────────────
+os:
+  action_delay_ms: 200     # delay between OS actions (safety)
+  screenshot_on_error: true
+
+# ── Memory ────────────────────────────────────────────────────────────────
+memory:
+  short_term_size: 20      # max messages in context window
+  long_term_db: "memory/agent_memory.db"
+  vector_store: "memory/vectors"
+  embedding_model: "all-MiniLM-L6-v2"   # local sentence-transformer
+
+# ── IPC ───────────────────────────────────────────────────────────────────
+ipc:
+  python_port: 7700
+  cpp_port: 7701
+  host: "127.0.0.1"
+
+# ── Logging ───────────────────────────────────────────────────────────────
+logging:
+  level: "INFO"       # DEBUG | INFO | WARN | ERROR
+  file: "logs/agent.log"
+  max_steps_per_task: 15

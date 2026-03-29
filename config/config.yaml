@@ -1,0 +1,62 @@
+# AgentAI Configuration
+
+# ── API Keys ──────────────────────────────────────────────────────────────
+# Ollama runs locally — no API key needed.
+api_keys:
+  anthropic:   ""
+  openai:      ""
+  gemini:      ""
+
+# ── Model Routing ─────────────────────────────────────────────────────────
+routing:
+  mode: local
+  privacy_mode: true
+
+# ── Models ────────────────────────────────────────────────────────────────
+models:
+  ollama:
+    host: "http://localhost:11434"
+
+    # Model used for chat / conversation / simple Q&A
+    chat_model: "llama3.2"
+
+    # Model used for planning / agentic reasoning / multi-step tasks
+    planning_model: "gpt-oss:120b-cloud"
+
+    # Model used for vision / image understanding (must support vision e.g. llava, llama3.2-vision)
+    vision_model: "llava"
+
+    # Fallback if the selected model is unavailable
+    fallback_model: "llama3.2"
+
+# ── Browser ───────────────────────────────────────────────────────────────
+browser:
+  headless: true
+  timeout_ms: 15000
+  viewport:
+    width: 1280
+    height: 800
+
+# ── OS Automation ─────────────────────────────────────────────────────────
+os:
+  action_delay_ms: 200
+  screenshot_on_error: true
+
+# ── Memory ────────────────────────────────────────────────────────────────
+memory:
+  short_term_size: 20
+  long_term_db: "memory/agent_memory.db"
+  vector_store: "memory/vectors"
+  embedding_model: "all-MiniLM-L6-v2"
+
+# ── IPC ───────────────────────────────────────────────────────────────────
+ipc:
+  python_port: 7700
+  cpp_port: 7701
+  host: "127.0.0.1"
+
+# ── Logging ───────────────────────────────────────────────────────────────
+logging:
+  level: "INFO"
+  file: "logs/agent.log"
+  max_steps_per_task: 15
